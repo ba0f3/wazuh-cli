@@ -457,6 +457,18 @@ fi
 
 ---
 
+## Proxy Support
+
+Both the Wazuh Manager API and Indexer clients honor standard proxy environment variables:
+
+```bash
+export HTTPS_PROXY=http://proxy.internal:3128
+export NO_PROXY=localhost,127.0.0.1,.internal
+wazuh-cli doctor
+```
+
+`HTTP_PROXY` and lowercase variants are also supported by Go's standard proxy resolution. Proxy credentials can be included in the URL (`http://user:pass@proxy:3128`).
+
 ## Security Notes
 
 - Config file requires `0600` permissions (enforced on load)

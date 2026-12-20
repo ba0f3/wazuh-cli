@@ -69,6 +69,24 @@ Retrieves a specific value. If the value is empty, it reports "not set".
 ### `wazuh-cli config delete <KEY>`
 Resets a value to its default (empty/false).
 
+## Proxy Support
+
+Both the Wazuh Manager API client and the Indexer client respect standard proxy environment variables via Go's HTTP proxy resolution:
+
+- `HTTPS_PROXY` / `https_proxy` — proxy URL for HTTPS requests (e.g. `http://proxy:3128` or `socks5://proxy:1080`)
+- `HTTP_PROXY` / `http_proxy` — proxy URL for HTTP requests
+- `NO_PROXY` / `no_proxy` — comma-separated hosts/domains that bypass the proxy
+
+Example:
+
+```bash
+export HTTPS_PROXY=http://proxy.internal:3128
+export NO_PROXY=localhost,127.0.0.1,.internal
+wazuh-cli doctor
+```
+
+Proxy authentication can be embedded in the URL: `HTTPS_PROXY=http://user:pass@proxy:3128`.
+
 ## Location
 The default configuration directory is `~/.config/wazuh/`. 
 - Configuration: `config.json`

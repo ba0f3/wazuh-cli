@@ -125,6 +125,9 @@ Settings are merged in the following order (highest wins):
 > [!NOTE]
 > **Alerts & OpenSearch**: To query alerts using `wazuh-cli alert`, you must configure `indexer_url` (e.g. `wazuh-cli config set indexer_url https://indexer:9200`). If `indexer_user` and `indexer_password` are not explicitly set, the CLI will automatically fall back to using the Wazuh Manager `user` and `password`. The alert index pattern is auto-detected: `wazuh-alerts-4.x-*` on Wazuh 4.x, or `wazuh-findings-v5*` / `wazuh-events-v5*` on Wazuh 5.x.
 
+> [!NOTE]
+> **Proxy Support**: Both the Manager API and Indexer clients honor `HTTPS_PROXY` (as well as `HTTP_PROXY` and `NO_PROXY`). Example: `HTTPS_PROXY=http://proxy:3128 wazuh-cli doctor`.
+
 > [!IMPORTANT]
 > Both the config file and the token cache (`~/.config/wazuh/token`) must have **0600 permissions**. The CLI will refuse to load them if they are too open.
 

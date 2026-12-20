@@ -43,7 +43,7 @@ Subcommands read those three package-level globals (`globalCfg`, `globalClient`,
 **Pre-run skip list** (in `root.go`): commands that do not need an authenticated client must be excluded in `PersistentPreRunE` by name or parent name. Currently: `init`, `version`, `completion`, `config`, `auth`, `alert`. Extend this list for any new command that runs before a client exists (e.g. setup/auth/offline commands).
 
 ### Client (`internal/client/`)
-- `client.go` — `http.Client` with TLS config (supports `--insecure`, custom CA, mTLS client cert/key).
+- `client.go` — `http.Client` with TLS config (supports `--insecure`, custom CA, mTLS client cert/key) and environment proxy support (`HTTPS_PROXY`/`HTTP_PROXY`/`NO_PROXY`).
 - `auth.go` — `authManager` acquires a JWT via Basic Auth on `/security/user/authenticate`, caches it at `~/.config/wazuh/token` (0600), auto-refreshes on 401. Accepts a raw token via `--token`/`WAZUH_TOKEN` to bypass login.
 - `request.go` / `response.go` — wrap HTTP calls; responses are typed errors implementing `IsAuth()` / `IsPermission()` / `IsAPI()` marker interfaces.
 

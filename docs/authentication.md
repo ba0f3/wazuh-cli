@@ -63,6 +63,14 @@ When `indexer_url` is configured, `doctor` also verifies read access by searchin
 - **--ca-cert**: Allows providing a custom Root CA for private certificate authorities.
 - **mTLS**: Supports `--client-cert` and `--client-key` for environments requiring mutual TLS.
 
+## Proxy Handling
+The Manager API and Indexer HTTP clients respect `HTTPS_PROXY`, `HTTP_PROXY`, and `NO_PROXY` environment variables (including lowercase variants). This applies to authentication, API requests, `doctor`, and alert queries.
+
+```bash
+export HTTPS_PROXY=http://proxy.internal:3128
+export NO_PROXY=localhost,127.0.0.1
+```
+
 ## OpenSearch Indexer Authentication
 
 When running `wazuh-cli alert` commands, the CLI communicates directly with the Wazuh Indexer (OpenSearch), not the Manager API. OpenSearch uses its own internal security plugin (Basic Auth), which requires appropriate permissions.

@@ -37,6 +37,7 @@ func NewClient(cfg *config.Config) (*Client, error) {
 	}
 
 	transport := &http.Transport{
+		Proxy:           http.ProxyFromEnvironment,
 		TLSClientConfig: tlsConfig,
 	}
 
