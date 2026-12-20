@@ -128,6 +128,52 @@ wazuh-cli --url https://wazuh-server:55000 --user admin --password secret agent 
 
 ## Command Reference
 
+### Health & Permissions Check (`doctor`)
+
+Use `doctor` after configuring credentials, or when a command unexpectedly fails,
+to verify connectivity, authentication, and read permissions for both the Manager
+API and the Indexer.
+
+```bash
+wazuh-cli doctor
+```
+
+The JSON report contains `manager` and `indexer` sections with individual checks:
+
+```json
+{
+  "status": "ok",
+  "manager": {
+    "url": "https://wazuh-server:55000",
+    "configured": true,
+    "status": "ok",
+    "checks": [
+      { "name": "authentication", "status": "ok", "category": "auth" },
+      { "name": "agents_read", "status": "ok", "message": "read access confirmed" }
+    ]
+  },
+  "indexer": {
+    "configured": true,
+    "status": "ok",
+    "checks": [
+      { "name": "alerts_read", "status": "ok", "message": "read access confirmed (42 documents)" }
+    ]
+  },
+  "summary": { "passed": 7, "failed": 0, "skipped": 0 }
+}
+```
+
+- The doctor detects the Manager API version from `GET /` and selects compatible endpoints:
+  - Wazuh 4.x: `authentication`, `api_info`, `manager_info`, `agents_read`, `rules_read`, `decoders_read`.
+  - Wazuh 5.x: `authentication`, `api_info`, `cluster_info` (`GET /cluster/local/info`), `agents_read`; rules and decoders are checked on the Indexer instead.
+- Indexer checks perform `_search` directly on data indices. They do not call `GET /`, so they do not require `cluster:monitor/*` permissions.
+  - `alerts_read`: `wazuh-alerts-4.x-*` on 4.x; `wazuh-findings-v5*` (falling back to `wazuh-events-v5*`) on 5.x.
+  - On Wazuh 5.x, `rules_read` searches `wazuh-threatintel-rules` and `decoders_read` searches `wazuh-threatintel-decoders`.
+- If `indexer_url` is not configured, indexer checks are reported as `skipped` and do not fail the command.
+- Failed checks include `category` (`permission`, `auth`, `api`, `connection`, `data`, or `client`).
+- Exit code follows the standard contract: `0` healthy, `1` client/config, `2` API,
+  `3` auth, `4` permission denied.
+
 ### Alerts (Wazuh Indexer)
 
 > [!NOTE]
@@ -135,6 +181,11 @@ wazuh-cli --url https://wazuh-server:55000 --user admin --password secret agent 
 > You must configure at least the `indexer_url` via `wazuh-cli config set indexer_url`
 > to use these commands. If `indexer_user` and `indexer_password` are omitted,
 > `wazuh-cli` will automatically use the Manager API credentials.
+>
+> When `indexer_index` / `--index` is omitted, the CLI auto-detects the pattern:
+> `wazuh-alerts-4.x-*` on Wazuh 4.x, or `wazuh-findings-v5*` (falling back to
+> `wazuh-events-v5*`) on Wazuh 5.x. On v5, `--level` numeric thresholds are
+> mapped to severity keywords (`informational`, `low`, `medium`, `high`, `critical`).
 
 ```bash
 # List recent alerts (default limit: 50)

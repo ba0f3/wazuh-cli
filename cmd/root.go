@@ -139,6 +139,11 @@ func HandleError(err error) int {
 		return 0
 	}
 	code := output.ExitCode(err)
+	// Errors that already produced their own output (e.g. doctor reports) can
+	// request a silent exit with a specific code.
+	if silent, ok := err.(interface{ SilentCode() int }); ok {
+		return silent.SilentCode()
+	}
 	if globalFmt != nil {
 		globalFmt.WriteError(code, err.Error(), "")
 	} else {

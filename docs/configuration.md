@@ -23,7 +23,7 @@
 | `indexer_url` | `WAZUH_INDEXER_URL` | Wazuh Indexer URL (e.g. `https://indexer:9200`) |
 | `indexer_user` | `WAZUH_INDEXER_USER` | Indexer username (defaults to `user` if omitted) |
 | `indexer_password` | `WAZUH_INDEXER_PASSWORD` | Indexer password (defaults to `password` if omitted) |
-| `indexer_index` | `WAZUH_INDEXER_INDEX` | Index pattern for alerts (defaults to `wazuh-alerts-4.x-*`) |
+| `indexer_index` | `WAZUH_INDEXER_INDEX` | Index pattern for alerts (auto: `wazuh-alerts-4.x-*` on 4.x, `wazuh-findings-v5*` with fallback to `wazuh-events-v5*` on 5.x) |
 
 > **Note on Indexer Credentials**: If you configure `indexer_url` to query alerts but leave `indexer_user` and `indexer_password` blank, `wazuh-cli` assumes your Indexer and Manager API share the same credentials and will use `user` and `password` for Indexer authentication.
 

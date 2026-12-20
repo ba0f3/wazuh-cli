@@ -231,3 +231,6 @@ type AuthError struct {
 func (e *AuthError) Error() string {
 	return "authentication failed: " + e.Message
 }
+
+// IsAuth marks AuthError as an authentication error (exit code 3).
+func (e *AuthError) IsAuth() bool { return true }

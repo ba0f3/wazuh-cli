@@ -72,7 +72,7 @@ main.go
 cmd/                Cobra commands; one file per API resource (agent, group, rule, decoder,
                     sca, vulnerability, syscollector, syscheck, rootcheck, active_response,
                     cluster, manager, security, cdb_list, task, mitre, logtest, alert,
-                    auth, config, init, version). root.go owns persistent flags + globals.
+                    doctor, auth, config, init, version). root.go owns persistent flags + globals.
 internal/config/    4-tier config resolution, Validate, Save (0600).
 internal/client/    HTTP client, JWT auth manager, typed request/response errors.
 internal/indexer/   OpenSearch client for alert queries.

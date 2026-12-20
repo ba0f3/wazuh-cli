@@ -97,5 +97,5 @@ func init() {
 	initCmd.Flags().String("indexer-url", "", "Wazuh Indexer URL (e.g. https://indexer:9200)")
 	initCmd.Flags().String("indexer-user", "", "Indexer username")
 	initCmd.Flags().String("indexer-password", "", "Indexer password")
-	initCmd.Flags().String("indexer-index", "", "Indexer index pattern (default: wazuh-alerts-4.x-*)")
+	initCmd.Flags().String("indexer-index", "", "Indexer index pattern (default: auto-detected per Wazuh version)")
 }

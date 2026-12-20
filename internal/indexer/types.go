@@ -1,6 +1,9 @@
 package indexer
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // SearchResponse represents the response from an OpenSearch /_search request.
 type SearchResponse struct {
@@ -63,4 +66,21 @@ type ErrorResponse struct {
 		Reason string `json:"reason"`
 	} `json:"error"`
 	Status int `json:"status"`
+}
+
+// APIError represents an HTTP error returned by the Indexer.
+type APIError struct {
+	StatusCode int
+	Type       string
+	Reason     string
+}
+
+func (e *APIError) Error() string {
+	if e.Type != "" && e.Reason != "" {
+		return fmt.Sprintf("indexer error (%d): %s - %s", e.StatusCode, e.Type, e.Reason)
+	}
+	if e.Type != "" {
+		return fmt.Sprintf("indexer error (%d): %s", e.StatusCode, e.Type)
+	}
+	return fmt.Sprintf("indexer API error: status %d", e.StatusCode)
 }

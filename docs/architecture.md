@@ -26,9 +26,10 @@ graph TD
 
 ### Internal Packages
 
-- `cmd/`: Command definitions using `spf13/cobra`. Handles flag parsing and output formatting.
+- `cmd/`: Command definitions using `spf13/cobra`. Handles flag parsing and output formatting. The `doctor` command detects the Manager API version (4.x/5.x), probes version-appropriate read endpoints, and verifies Indexer search access directly on alert/findings and (on 5.x) threatintel rules/decoders indices, emitting a structured health/permission report.
 - `internal/config/`: Hierarchical configuration resolution (CLI > Env > .env > JSON).
-- `internal/client/`: Wazuh-specific HTTP client wrapper.
+- `internal/client/`: Wazuh-specific HTTP client wrapper with typed API/auth/permission errors.
+- `internal/indexer/`: OpenSearch client for alert queries (also used by `doctor`).
 - `internal/output/`: Standardized JSON/Markdown/Raw output handlers and exit code mapping.
 
 ## AI Agent Integration

@@ -53,6 +53,11 @@ The `wazuh-cli auth login` command uses a secure terminal prompt (masked input) 
 - Tokens are cached for 14 minutes (Wazuh default expiry is 15 minutes).
 - `wazuh-cli auth logout` (planned) or deleting the token file manually invalidates the session locally.
 
+### Verifying Permissions
+Run `wazuh-cli doctor` to verify that the current credentials/token can authenticate and read Manager resources. On Wazuh 4.x it checks manager info, agents, rules, and decoders on the Manager API; on Wazuh 5.x it checks cluster local info and agents on the Manager API, and checks rules/decoders on the Indexer (`wazuh-threatintel-rules` and `wazuh-threatintel-decoders`).
+
+When `indexer_url` is configured, `doctor` also verifies read access by searching the alert/findings index pattern (`wazuh-alerts-4.x-*` on 4.x, `wazuh-findings-v5*` with fallback to `wazuh-events-v5*` on 5.x, unless `indexer_index` is set). It does not require `GET /` or `cluster:monitor/main` on the Indexer. Permission denials are reported with `"category": "permission"` and exit code `4`.
+
 ## Certificate Handling
 - **--insecure (-k)**: Disables TLS verification for servers using self-signed certificates.
 - **--ca-cert**: Allows providing a custom Root CA for private certificate authorities.
@@ -67,15 +72,16 @@ If you configure `indexer_url` but omit `indexer_user` and `indexer_password`, t
 
 ### Indexer Permissions Setup
 
-If you use a specific API user (like `wazuh-cli`) and encounter a `403 Forbidden` error during alert queries, your CLI user lacks the necessary read permissions on the OpenSearch indices (`wazuh-alerts-*`).
+If you use a specific API user (like `wazuh-cli`) and encounter a `403 Forbidden` error during alert queries, your CLI user lacks the necessary read permissions on the OpenSearch indices.
 
 To fix this, you must map your user to a role with proper index permissions:
 
 1. Log into the **Wazuh/OpenSearch Dashboards** using an admin account.
 2. Go to **Security** -> **Roles** and click **Create role** (e.g., `wazuh_cli_reader`).
 3. Under **Index permissions**:
-   - **Index**: `wazuh-alerts-*`
-   - **Permissions**: Add `indices:data/read/search` (or select the `read` action group).
+   - **Wazuh 4.x**: `wazuh-alerts-*`
+   - **Wazuh 5.x**: `wazuh-findings-v5*`, `wazuh-events-v5*`, `wazuh-threatintel-rules`, `wazuh-threatintel-decoders`
+   - **Permissions**: Add `indices:data/read/search` (or select the `read` action group; `alert get` also uses `indices:data/read/get`).
 4. Save the role.
 5. Go to **Mapped users** for this role and add your CLI user (e.g., `wazuh-cli`).
 

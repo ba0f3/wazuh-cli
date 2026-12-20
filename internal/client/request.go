@@ -102,8 +102,27 @@ func (c *Client) do(method, path string, params *QueryParams, body interface{}) 
 		fmt.Fprintf(os.Stderr, "[DEBUG] Response %d: %s\n", resp.StatusCode, truncate(string(respBody), 500))
 	}
 
-	// Handle 401 — token may have expired mid-session
+	// Handle 401 — token may have expired mid-session. Wazuh can also return
+	// 401 for RBAC denials (e.g. "Permission denied"), so inspect the body
+	// before deciding between auth and permission errors.
 	if resp.StatusCode == http.StatusUnauthorized {
+		var env struct {
+			Message string `json:"message"`
+			Title   string `json:"title"`
+			Detail  string `json:"detail"`
+		}
+		if json.Unmarshal(respBody, &env) == nil {
+			msg := env.Detail
+			if msg == "" {
+				msg = env.Message
+			}
+			if msg == "" {
+				msg = env.Title
+			}
+			if looksLikePermission(resp.StatusCode, msg, env.Title, env.Detail) {
+				return nil, &PermissionError{Message: msg, HTTPStatus: resp.StatusCode}
+			}
+		}
 		return nil, &AuthError{Message: "token expired or invalid (try again to re-authenticate)"}
 	}
 

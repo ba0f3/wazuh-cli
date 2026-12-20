@@ -70,6 +70,15 @@ func NewClient(cfg *config.Config) (*Client, error) {
 	}, nil
 }
 
+// Info executes a GET / request to verify connectivity and authentication.
+func (c *Client) Info() (json.RawMessage, error) {
+	respBody, err := c.do(http.MethodGet, "/", nil)
+	if err != nil {
+		return nil, err
+	}
+	return json.RawMessage(respBody), nil
+}
+
 // Search executes an OpenSearch _search query against the given index.
 func (c *Client) Search(index string, queryDSL interface{}) (*SearchResponse, error) {
 	path := fmt.Sprintf("/%s/_search", index)
@@ -179,17 +188,25 @@ func (c *Client) do(method, path string, body interface{}) ([]byte, error) {
 	}
 
 	if resp.StatusCode >= 400 {
-		var errResp ErrorResponse
-		if jsonErr := json.Unmarshal(respBody, &errResp); jsonErr == nil && errResp.Error.Type != "" {
-			return nil, fmt.Errorf("indexer error (%d): %s - %s", resp.StatusCode, errResp.Error.Type, errResp.Error.Reason)
-		}
-
 		// If it's a 404 on Get, that's handled cleanly by returning empty struct or checking ID.
 		if method == http.MethodGet && resp.StatusCode == 404 && strings.Contains(path, "/_doc/") {
 			return []byte("{}"), nil // Return empty JSON, letting caller handle it
 		}
 
-		return nil, fmt.Errorf("indexer API error: status %d", resp.StatusCode)
+		var errResp ErrorResponse
+		if jsonErr := json.Unmarshal(respBody, &errResp); jsonErr == nil && errResp.Error.Type != "" {
+			return nil, &APIError{
+				StatusCode: resp.StatusCode,
+				Type:       errResp.Error.Type,
+				Reason:     errResp.Error.Reason,
+			}
+		}
+
+		return nil, &APIError{
+			StatusCode: resp.StatusCode,
+			Type:       http.StatusText(resp.StatusCode),
+			Reason:     string(respBody),
+		}
 	}
 
 	return respBody, nil

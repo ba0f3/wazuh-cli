@@ -3,6 +3,7 @@ package client
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // Response represents the parsed Wazuh API response envelope.
@@ -35,12 +36,54 @@ type dataEnvelope struct {
 
 // APIError represents a structured Wazuh API error.
 type APIError struct {
-	Code    int
-	Message string
+	Code       int
+	Message    string
+	HTTPStatus int
 }
 
 func (e *APIError) Error() string {
 	return fmt.Sprintf("API error %d: %s", e.Code, e.Message)
+}
+
+// IsAPI marks APIError as a Wazuh API error (exit code 2).
+func (e *APIError) IsAPI() bool { return true }
+
+// PermissionError represents an RBAC/permission denial.
+type PermissionError struct {
+	Message    string
+	HTTPStatus int
+}
+
+func (e *PermissionError) Error() string {
+	if e.Message != "" {
+		return "permission denied: " + e.Message
+	}
+	return "permission denied"
+}
+
+// IsPermission marks PermissionError as a permission error (exit code 4).
+func (e *PermissionError) IsPermission() bool { return true }
+
+// looksLikePermission reports whether an API error message/status indicates
+// an RBAC permission denial rather than a missing/invalid token.
+func looksLikePermission(status int, messages ...string) bool {
+	if status == 403 {
+		return true
+	}
+	combined := strings.ToLower(strings.Join(messages, " "))
+	for _, marker := range []string{
+		"permission denied",
+		"not enough permissions",
+		"insufficient permissions",
+		"not allowed",
+		"access denied",
+		"forbidden",
+	} {
+		if strings.Contains(combined, marker) {
+			return true
+		}
+	}
+	return false
 }
 
 // parseResponse decodes a raw Wazuh API response body.
@@ -57,7 +100,10 @@ func parseResponse(body []byte, status int) (*Response, error) {
 
 	// Check for API-level error
 	if r.Error != 0 {
-		return r, &APIError{Code: r.Error, Message: r.Message}
+		if looksLikePermission(status, r.Message) {
+			return r, &PermissionError{Message: r.Message, HTTPStatus: status}
+		}
+		return r, &APIError{Code: r.Error, Message: r.Message, HTTPStatus: status}
 	}
 
 	// Unpack the data envelope if present

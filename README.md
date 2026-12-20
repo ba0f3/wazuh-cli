@@ -89,8 +89,12 @@ Use the interactive login to cache your JWT token without leaking passwords to y
 wazuh-cli auth login --url https://wazuh:55000 --user admin --insecure
 ```
 
-### 2. Verify Connectivity
+### 2. Verify Connectivity & Permissions
 ```bash
+# Verify Manager auth/read access and (if configured) Indexer alert read access
+wazuh-cli doctor
+
+# Quick Manager API check
 wazuh-cli manager info
 ```
 
@@ -119,7 +123,7 @@ Settings are merged in the following order (highest wins):
 4.  **Global**: `~/.config/wazuh/config.json`.
 
 > [!NOTE]
-> **Alerts & OpenSearch**: To query alerts using `wazuh-cli alert`, you must configure `indexer_url` (e.g. `wazuh-cli config set indexer_url https://indexer:9200`). If `indexer_user` and `indexer_password` are not explicitly set, the CLI will automatically fall back to using the Wazuh Manager `user` and `password`.
+> **Alerts & OpenSearch**: To query alerts using `wazuh-cli alert`, you must configure `indexer_url` (e.g. `wazuh-cli config set indexer_url https://indexer:9200`). If `indexer_user` and `indexer_password` are not explicitly set, the CLI will automatically fall back to using the Wazuh Manager `user` and `password`. The alert index pattern is auto-detected: `wazuh-alerts-4.x-*` on Wazuh 4.x, or `wazuh-findings-v5*` / `wazuh-events-v5*` on Wazuh 5.x.
 
 > [!IMPORTANT]
 > Both the config file and the token cache (`~/.config/wazuh/token`) must have **0600 permissions**. The CLI will refuse to load them if they are too open.

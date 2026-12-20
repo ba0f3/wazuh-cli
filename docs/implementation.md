@@ -9,6 +9,7 @@ The project follows the standard Go layout:
 - `cmd/`: Command definitions using the [Cobra](https://github.com/spf13/cobra) framework.
   - `root.go`: Defines the base command, global flags, and the `PersistentPreRunE` hook for configuration resolution and client initialization.
   - Resource files (e.g., `agent.go`, `rule.go`): Subcommands for specific Wazuh API resources.
+  - `doctor.go`: Connectivity/authentication/permission checks for the Manager API and Indexer; writes a structured report and exits with the standard error code derived from the failing check categories (`SilentCode` avoids emitting a second error envelope).
 - `internal/config/`: Configuration management.
   - Uses `json` for persistence in `~/.config/wazuh/config.json`.
   - Implements a hierarchical resolver that merges CLI flags, environment variables, `.env` files, and the JSON config.
@@ -39,7 +40,9 @@ Errors are treated as first-class citizens:
   - `2`: API error (Wazuh returned an error envelope)
   - `3`: Authentication failure
   - `4`: RBAC / Permission denied
-- **JSON Error Envelopes**: When running with `--output json`, errors are returned as machine-readable JSON objects to stderr, allowing AI agents and scripts to parse the failure reason.
+- **Typed Errors**: `APIError` (`IsAPI`), `AuthError` (`IsAuth`) and `PermissionError` (`IsPermission`) map to exit codes 2/3/4. The HTTP client inspects 401/403 responses so permission denials are not misreported as authentication failures.
+- **JSON Error Envelopes**: When running with `--output json`, errors are returned as machine-readable JSON objects to stdout, allowing AI agents and scripts to parse the failure reason.
+- **Doctor reports**: `wazuh-cli doctor` writes a single JSON report to stdout and exits with the most severe failing category (auth > permission > API > client) using a silent exit code so no second error envelope is printed.
 
 ## Output Formatting
 
